@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ambio Innkjøp og varer</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" />
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+:root {
+  --bg:#F7F6F3;--surface:#FFFFFF;--surface2:#F2F1EE;--border:rgba(0,0,0,0.09);--border-md:rgba(0,0,0,0.14);
+  --text:#1A1A18;--text-2:#5C5C56;--text-3:#9A9A92;
+  --brand:#1B5E3B;--brand-light:#E8F4EE;--brand-mid:#3B6D11;
+  --accent:#D4A017;--accent-light:#FDF5DC;
+  --danger:#B91C1C;--danger-light:#FEF2F2;
+  --warn:#B45309;--warn-light:#FFFBEB;
+  --info:#1D4ED8;--info-light:#EFF6FF;
+  --radius:10px;--radius-sm:6px;
+  --sidebar-w:224px;--sidebar-c:60px;
+  --font:'DM Sans',system-ui,sans-serif;--mono:'DM Mono',monospace;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 12px rgba(0,0,0,.09),0 2px 4px rgba(0,0,0,.04);
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#111110;--surface:#1C1C1A;--surface2:#242422;--border:rgba(255,255,255,.08);--border-md:rgba(255,255,255,.14);
+  --text:#EDEDE8;--text-2:#9A9A8E;--text-3:#5C5C52;--brand:#4ADE80;--brand-light:#052E16;--brand-mid:#86EFAC;
+  --accent:#FCD34D;--accent-light:#1C1208;--danger:#F87171;--danger-light:#1A0505;--warn:#FBBF24;--warn-light:#1C1005;
+  --info:#60A5FA;--info-light:#0A1628;--shadow:0 1px 3px rgba(0,0,0,.3);--shadow-md:0 4px 12px rgba(0,0,0,.4);}
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.app{display:flex;height:100vh;overflow:hidden}
+/* Sidebar */
+.sb{width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;transition:width .2s;overflow:hidden}
+.sb.c{width:var(--sidebar-c)}
+.sb-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 14px;border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--brand);line-height:1.3;white-space:nowrap;overflow:hidden}
+.logo .ti{font-size:22px;flex-shrink:0}
+.logo small{font-weight:400;color:var(--text-2);font-size:11px;display:block}
+.sb-tog{background:none;border:none;cursor:pointer;color:var(--text-3);padding:4px;border-radius:var(--radius-sm);font-size:16px;flex-shrink:0;transition:color .15s}
+.sb-tog:hover{color:var(--text)}
+.sync-pill{display:flex;align-items:center;gap:6px;padding:7px 14px;font-size:11px;font-weight:500;color:var(--brand-mid);background:var(--brand-light);border-bottom:1px solid var(--border);white-space:nowrap;overflow:hidden}
+.sb-nav{flex:1;padding:8px 0;overflow-y:auto;overflow-x:hidden}
+.nav-sec{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);padding:12px 14px 4px;white-space:nowrap}
+.nav-btn{display:flex;align-items:center;gap:9px;width:100%;padding:9px 14px;font-size:13px;font-family:var(--font);color:var(--text-2);background:none;border:none;cursor:pointer;text-align:left;transition:background .12s,color .12s;white-space:nowrap;overflow:hidden}
+.nav-btn .ti{font-size:16px;flex-shrink:0}
+.nav-btn:hover{background:var(--surface2);color:var(--text)}
+.nav-btn.act{background:var(--brand-light);color:var(--brand);font-weight:500}
+.nav-bdg{margin-left:auto;background:var(--warn-light);color:var(--warn);font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;flex-shrink:0}
+.sb-alert{margin:8px;padding:9px 10px;background:var(--warn-light);border:1px solid rgba(180,83,9,.2);border-radius:var(--radius-sm);display:flex;align-items:flex-start;gap:7px;font-size:12px;color:var(--warn)}
+.sb-alert .ti{font-size:14px;margin-top:1px;flex-shrink:0}
+/* Main */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.ph{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:sticky;top:0;z-index:10}
+.ph-title{font-size:15px;font-weight:600}
+.ph-acts{display:flex;gap:8px;align-items:center}
+.pb{padding:20px 24px}
+/* Metrics */
+.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+@media(max-width:900px){.mg{grid-template-columns:repeat(2,1fr)}}
+.mc{background:var(--surface2);border-radius:var(--radius);padding:14px 16px}
+.ml{font-size:11px;font-weight:500;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.mv{font-size:24px;font-weight:600;color:var(--text);letter-spacing:-.5px}
+.ms{font-size:11px;color:var(--text-3);margin-top:3px}
+.ms.ok{color:var(--brand-mid)}.ms.warn{color:var(--warn)}.ms.danger{color:var(--danger)}
+/* Card */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px}
+/* Table */
+.dt{width:100%;border-collapse:collapse;font-size:13px}
+.dt th{text-align:left;padding:10px 16px;font-size:11px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;background:var(--surface2);border-bottom:1px solid var(--border)}
+.dt td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+.dt tr:last-child td{border-bottom:none}
+.dt tbody tr:hover td{background:var(--surface2)}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;font-size:13px;font-family:var(--font);font-weight:500;border-radius:var(--radius-sm);border:1px solid var(--border-md);background:var(--surface);color:var(--text);cursor:pointer;transition:background .12s,opacity .12s;white-space:nowrap}
+.btn:hover{background:var(--surface2)}
+.btn:active{opacity:.8}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.bp{background:var(--brand);color:#fff;border-color:transparent}
+.bp:hover{background:var(--brand-mid)}
+.bd{background:var(--danger-light);color:var(--danger);border-color:rgba(185,28,28,.2)}
+.bd:hover{background:#FEE2E2}
+.bs{background:var(--brand-light);color:var(--brand);border-color:rgba(59,109,17,.2)}
+.bs:hover{background:#D1FAE5}
+.bw{background:var(--warn-light);color:var(--warn);border-color:rgba(180,83,9,.2)}
+.bsm{padding:5px 10px;font-size:12px}
+.bic{padding:7px;gap:0}
+/* Badges */
+.bdg{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.bok{background:var(--brand-light);color:var(--brand)}
+.bwn{background:var(--warn-light);color:var(--warn)}
+.bdn{background:var(--danger-light);color:var(--danger)}
+.bin{background:var(--info-light);color:var(--info)}
+.bgr{background:var(--surface2);color:var(--text-2)}
+.bac{background:var(--accent-light);color:var(--accent)}
+/* Stock bar */
+.sb-bar{display:flex;align-items:center;gap:8px}
+.sb-trk{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden;min-width:50px}
+.sb-fil{height:100%;border-radius:2px;transition:width .3s}
+.sb-cnt{font-size:12px;font-family:var(--mono);min-width:22px;color:var(--text-2)}
+/* Alert */
+.al{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:var(--radius-sm);margin-bottom:16px;font-size:13px}
+.al .ti{font-size:15px;margin-top:1px;flex-shrink:0}
+.al.warn{background:var(--warn-light);color:var(--warn);border:1px solid rgba(180,83,9,.2)}
+.al.success{background:var(--brand-light);color:var(--brand);border:1px solid rgba(27,94,59,.2)}
+/* History */
+.hi{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.hi:last-child{border-bottom:none}
+.hd{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.ht{font-size:13px;color:var(--text)}
+.htm{font-size:11px;color:var(--text-3);margin-top:2px;font-family:var(--mono)}
+/* Approvals */
+.apr{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.apr:last-child{border-bottom:none}
+.apt{font-size:13px;font-weight:600}
+.apm{font-size:12px;color:var(--text-2);margin-top:3px}
+.apa{font-size:13px;font-weight:600;font-family:var(--mono);color:var(--text);margin-top:4px}
+.apac{display:flex;gap:6px;flex-shrink:0}
+/* PO */
+.por{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border)}
+.por:last-child{border-bottom:none}
+.pogo{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--info);font-weight:500}
+/* Supplier */
+.sur{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.sur:last-child{border-bottom:none}
+/* Forms */
+.fg{margin-bottom:14px}
+.fl{font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:5px;display:block}
+.fi{width:100%;padding:8px 11px;border:1px solid var(--border-md);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:13px;font-family:var(--font);transition:border-color .15s}
+.fi:focus{outline:none;border-color:var(--brand)}
+.fs{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239A9A92' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+/* Modal */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:100}
+.mod{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-md);width:480px;max-width:calc(100vw - 32px);max-height:calc(100vh - 64px);overflow-y:auto}
+.mod-hd{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.mod-tl{font-size:15px;font-weight:600}
+.mod-bd{padding:20px}
+.mod-ft{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+/* Notifications */
+.nc{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.nf{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;background:var(--surface);border:1px solid var(--border-md);border-radius:var(--radius);box-shadow:var(--shadow-md);font-size:13px;max-width:340px;pointer-events:all;animation:si .2s ease}
+.nf.success{border-left:3px solid var(--brand)}.nf.error{border-left:3px solid var(--danger)}.nf.warning{border-left:3px solid var(--warn)}.nf.info{border-left:3px solid var(--info)}
+@keyframes si{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}
+/* Settings */
+.ss{margin-bottom:28px}
+.st{font-size:13px;font-weight:600;color:var(--text);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.sd{font-size:12px;color:var(--text-2);margin-bottom:14px;line-height:1.6}
+.cst{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:var(--radius-sm);font-size:13px;margin-bottom:16px}
+.cst.conn{background:var(--brand-light);color:var(--brand)}.cst.disc{background:var(--surface2);color:var(--text-2)}.cst.err{background:var(--danger-light);color:var(--danger)}
+.tgr{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.tgr:last-child{border-bottom:none}
+.tg{position:relative;width:36px;height:20px;background:var(--border-md);border-radius:10px;cursor:pointer;transition:background .15s;border:none;flex-shrink:0}
+.tg.on{background:var(--brand)}
+.tg::after{content:'';position:absolute;width:14px;height:14px;background:white;border-radius:50%;top:3px;left:3px;transition:transform .15s}
+.tg.on::after{transform:translateX(16px)}
+/* Section header */
+.shd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.stt{font-size:13px;font-weight:600}
+/* Utils */
+.flex{display:flex}.ic{align-items:center}.g2{gap:8px}.mt1{margin-top:4px}.tsm{font-size:12px}.tm{color:var(--text-2)}.txs{font-size:11px}.fmo{font-family:var(--mono)}.fsb{font-weight:600}.tbr{color:var(--brand)}.twn{color:var(--warn)}.tdn{color:var(--danger)}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border-md);border-radius:3px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useReducer, useCallback, useContext, createContext } = React;
+
+// ─── PowerOffice Go API Service ────────────────────────────────────────────
+class PowerOfficeApi {
+  constructor() { this.accessToken = null; this.tokenExpiry = null; this.config = null; }
+  configure(cfg) { this.config = cfg; this.accessToken = null; this.tokenExpiry = null; this.authUrl = cfg.useDemo ? 'https://goapi.poweroffice.net/Demo/OAuth/Token' : 'https://goapi.poweroffice.net/OAuth/Token'; this.baseUrl = cfg.useDemo ? 'https://goapi.poweroffice.net/Demo/v2' : 'https://goapi.poweroffice.net/v2'; }
+  isConfigured() { return !!(this.config?.appKey && this.config?.clientKey && this.config?.subscriptionKey); }
+  isTokenValid() { return this.accessToken && this.tokenExpiry && Date.now() < this.tokenExpiry - 60000; }
+  async authenticate() {
+    if (!this.isConfigured()) throw new Error('API ikke konfigurert. Legg til PowerOffice Go-nøkler i Innstillinger.');
+    if (this.isTokenValid()) return this.accessToken;
+    const { appKey, clientKey, subscriptionKey } = this.config;
+    const res = await fetch(this.authUrl, { method: 'POST', headers: { 'Authorization': `Basic ${btoa(`${appKey}:${clientKey}`)}`, 'Content-Type': 'application/x-www-form-urlencoded', 'Ocp-Apim-Subscription-Key': subscriptionKey }, body: 'grant_type=client_credentials' });
+    if (!res.ok) throw new Error(`Auth feilet (${res.status}): ${await res.text()}`);
+    const data = await res.json();
+    this.accessToken = data.access_token;
+    this.tokenExpiry = Date.now() + (data.expires_in || 1200) * 1000;
+    return this.accessToken;
+  }
+  async request(path, options = {}) {
+    const token = await this.authenticate();
+    const res = await fetch(`${this.baseUrl}${path}`, { ...options, headers: { 'Authorization': `Bearer ${token}`, 'Ocp-Apim-Subscription-Key': this.config.subscriptionKey, 'Content-Type': 'application/json', ...(options.headers || {}) } });
+    if (!res.ok) throw new Error(`API feil ${res.status} på ${path}: ${await res.text().catch(() => res.statusText)}`);
+    if (res.status === 204) return null;
+    return res.json();
+  }
+  async getSuppliers() { return this.request('/Suppliers'); }
+  async createVoucher(v) { return this.request('/Vouchers', { method: 'POST', body: JSON.stringify(v) }); }
+  async getClientInfo() { return this.request('/ClientIntegrationInformation'); }
+}
+const api = new PowerOfficeApi();
+
+// ─── State ────────────────────────────────────────────────────────────────
+const AppCtx = createContext(null);
+const INIT = {
+  apiConfig: { appKey:'', clientKey:'', subscriptionKey:'', useDemo: true },
+  apiConnected: false, apiError: null,
+  items: [
+    { id:1, name:'MacBook Pro 14"', sku:'APL-MBP14', category:'Laptop', supplier:'Eplehuset', stock:13, reorderPoint:5, unitPrice:29999, status:'in_stock' },
+    { id:2, name:'USB-C Docking Station', sku:'BLK-USBC-DS', category:'Periferalt', supplier:'Komplett AS', stock:2, reorderPoint:5, unitPrice:999, status:'low_stock' },
+    { id:3, name:'Dell 27" Monitor', sku:'DEL-P2722H', category:'Skjerm', supplier:'Elkjøp', stock:8, reorderPoint:3, unitPrice:4990, status:'in_stock' },
+    { id:4, name:'Laptop Stand', sku:'TS-LSND-02', category:'Periferalt', supplier:'Komplett AS', stock:1, reorderPoint:4, unitPrice:799, status:'low_stock' },
+    { id:5, name:'Logitech MX Keys', sku:'LGI-MXKEYS', category:'Periferalt', supplier:'Elkjøp', stock:21, reorderPoint:8, unitPrice:1299, status:'in_stock' },
+    { id:6, name:'iPhone 15 Pro', sku:'APL-IP15P', category:'Mobil', supplier:'Eplehuset', stock:3, reorderPoint:5, unitPrice:12999, status:'on_order' },
+  ],
+  purchaseOrders: [
+    { id:'PO-2024-041', item:'USB-C Docking Stations ×10', supplier:'Komplett AS', amount:9990, status:'pending', created:new Date(Date.now()-3600000).toISOString(), pogoId:null },
+    { id:'PO-2024-040', item:'iPhone 15 Pro ×3', supplier:'Eplehuset', amount:38997, status:'ordered', created:new Date(Date.now()-172800000).toISOString(), pogoId:null },
+    { id:'PO-2024-039', item:'Dell 27" Monitor ×5', supplier:'Elkjøp', amount:24950, status:'received', created:new Date(Date.now()-604800000).toISOString(), pogoId:null },
+    { id:'PO-2024-038', item:'MacBook Pro 14" ×2', supplier:'Eplehuset', amount:59998, status:'received', created:new Date(Date.now()-1209600000).toISOString(), pogoId:null },
+  ],
+  approvals: [
+    { id:'REQ-001', item:'USB-C Docking Stations ×10', requester:'Lars Eriksen', supplier:'Komplett AS', amount:9990, submitted:new Date(Date.now()-7200000).toISOString(), status:'pending' },
+    { id:'REQ-002', item:'MacBook Pro 16" M3 Max ×2', requester:'Ingrid Bakke', supplier:'Eplehuset', amount:79980, submitted:new Date(Date.now()-86400000).toISOString(), status:'pending' },
+    { id:'REQ-003', item:'Logitech MX Master 3 ×5', requester:'Mia Andersen', supplier:'Elkjøp', amount:7490, submitted:new Date(Date.now()-259200000).toISOString(), status:'pending' },
+  ],
+  suppliers: [
+    { id:1, name:'Komplett AS', website:'komplett.no', paymentTerms:'Net 30', category:'IT hardware', poCount:12, status:'active', pogoId:null },
+    { id:2, name:'Eplehuset', website:'eplehuset.no', paymentTerms:'Net 14', category:'Apple produkter', poCount:8, status:'active', pogoId:null },
+    { id:3, name:'Elkjøp', website:'elkjop.no', paymentTerms:'Net 30', category:'Elektronikk', poCount:5, status:'active', pogoId:null },
+    { id:4, name:'Dustin Norway', website:'dustin.no', paymentTerms:'Net 30', category:'B2B IT', poCount:3, status:'inactive', pogoId:null },
+  ],
+  history: [
+    { id:1, type:'po_created', text:'Bestilling opprettet — 10× USB-C Docking Station sendt til PowerOffice Go (PO-2024-041)', user:'Lars Eriksen', ts:new Date(Date.now()-33000000).toISOString() },
+    { id:2, type:'stock_update', text:'Lagerbeholdning oppdatert — MacBook Pro 14" justert fra 11 → 13 (mottatt forsendelse)', user:'System', ts:new Date(Date.now()-90000000).toISOString() },
+    { id:3, type:'low_stock', text:'Lavt lager-varsel — Laptop Stand falt under bestillingspunkt (1 igjen)', user:'Automatisk', ts:new Date(Date.now()-100000000).toISOString() },
+    { id:4, type:'approved', text:'Forespørsel godkjent — 3× iPhone 15 Pro godkjent av Tone Haugen (kr 29 997)', user:'Tone Haugen', ts:new Date(Date.now()-172800000).toISOString() },
+    { id:5, type:'denied', text:'Forespørsel avslått — Hevebord fra Ole Dahl avslått (over budsjett)', user:'Tone Haugen', ts:new Date(Date.now()-259200000).toISOString() },
+    { id:6, type:'sync', text:'Leverandør synkronisert — Komplett AS oppdatert fra PowerOffice Go', user:'System', ts:new Date(Date.now()-345600000).toISOString() },
+  ],
+  loading:{}, notifications:[],
+};
+
+function reducer(s, a) {
+  switch(a.type) {
+    case 'SET_CFG': return {...s, apiConfig:a.p, apiError:null};
+    case 'SET_CONN': return {...s, apiConnected:a.p, apiError:null};
+    case 'SET_ERR': return {...s, apiError:a.p, apiConnected:false};
+    case 'LOAD': return {...s, loading:{...s.loading,[a.k]:a.v}};
+    case 'NOTIF': return {...s, notifications:[{id:Date.now(),...a.p},...s.notifications.slice(0,19)]};
+    case 'SET_SUPS': return {...s, suppliers:a.p};
+    case 'UPD_STOCK': {
+      const items = s.items.map(i => i.id===a.id ? {...i, stock:a.n, status: a.n<=0?'out_of_stock':a.n<=i.reorderPoint?'low_stock':'in_stock'} : i);
+      return {...s, items};
+    }
+    case 'ADD_PO': return {...s, purchaseOrders:[a.p,...s.purchaseOrders]};
+    case 'UPD_PO': { const pos = s.purchaseOrders.map(p => p.id===a.id ? {...p, status:a.st, pogoId:a.gid||p.pogoId} : p); return {...s, purchaseOrders:pos}; }
+    case 'APPROVE': {
+      const approvals = s.approvals.map(x => x.id===a.id ? {...x,status:'approved'} : x);
+      const po = {id:`PO-${Date.now()}`,item:a.req.item,supplier:a.req.supplier,amount:a.req.amount,status:'pending',created:new Date().toISOString(),pogoId:null};
+      const history = [{id:Date.now(),type:'approved',text:`Forespørsel godkjent — ${a.req.item}`,user:'Deg',ts:new Date().toISOString()},...s.history];
+      return {...s, approvals, purchaseOrders:[po,...s.purchaseOrders], history};
+    }
+    case 'DENY': {
+      const approvals = s.approvals.map(x => x.id===a.id ? {...x,status:'denied'} : x);
+      const history = [{id:Date.now(),type:'denied',text:`Forespørsel avslått — ${a.req.item}`,user:'Deg',ts:new Date().toISOString()},...s.history];
+      return {...s, approvals, history};
+    }
+    case 'HIST': return {...s, history:[{id:Date.now(),ts:new Date().toISOString(),...a.p},...s.history]};
+    default: return s;
+  }
+}
+
+function AppProvider({children}) {
+  const [s, d] = useReducer(reducer, INIT);
+  const load = useCallback((k,v) => d({type:'LOAD',k,v}),[]);
+  const notif = useCallback((message,type='info') => d({type:'NOTIF',p:{message,type}}),[]);
+
+  const connectApi = useCallback(async (cfg) => {
+    d({type:'SET_CFG',p:cfg}); load('conn',true);
+    try {
+      api.configure(cfg);
+      await api.authenticate();
+      d({type:'SET_CONN',p:true});
+      notif('Tilkoblet PowerOffice Go!','success');
+      d({type:'HIST',p:{type:'sync',text:'Tilkoblet PowerOffice Go API',user:'System'}});
+    } catch(e) { d({type:'SET_ERR',p:e.message}); notif(`Tilkoblingsfeil: ${e.message}`,'error'); }
+    finally { load('conn',false); }
+  },[notif,load]);
+
+  const syncSuppliers = useCallback(async () => {
+    if (!s.apiConnected) { notif('Koble til PowerOffice Go først','warning'); return; }
+    load('sups',true);
+    try {
+      const data = await api.getSuppliers();
+      const mapped = (data?.data||data||[]).map(x => ({id:x.id,name:x.name,website:x.website||'',paymentTerms:x.paymentTermDays?`Net ${x.paymentTermDays}`:'Net 30',category:x.supplierType||'Generell',poCount:0,status:x.isInactive?'inactive':'active',pogoId:x.id}));
+      if (mapped.length) d({type:'SET_SUPS',p:mapped});
+      notif(`Synkronisert ${mapped.length} leverandører fra PowerOffice Go`,'success');
+      d({type:'HIST',p:{type:'sync',text:`${mapped.length} leverandører synkronisert fra PowerOffice Go`,user:'System'}});
+    } catch(e) { notif(`Leverandørsynk feilet: ${e.message}`,'error'); }
+    finally { load('sups',false); }
+  },[s.apiConnected,notif,load]);
+
+  const createPO = useCallback(async ({item,supplier,qty,unitPrice,supplierId}) => {
+    const po = {id:`PO-${new Date().getFullYear()}-${String(s.purchaseOrders.length+42).padStart(3,'0')}`,item:`${item} ×${qty}`,supplier,amount:qty*unitPrice,status:'pending',created:new Date().toISOString(),pogoId:null};
+    d({type:'ADD_PO',p:po});
+    d({type:'HIST',p:{type:'po_created',text:`Bestilling opprettet — ${po.item} (${po.id})`,user:'Deg'}});
+    notif(`Bestilling ${po.id} opprettet`,'success');
+    if (s.apiConnected) {
+      try {
+        const v = {voucherType:'PurchaseInvoice',date:new Date().toISOString().split('T')[0],supplierId:supplierId||null,description:po.item,lines:[{description:item,quantity:qty,unitPrice,amount:qty*unitPrice}]};
+        const r = await api.createVoucher(v);
+        const gid = r?.id||r?.voucherNo;
+        d({type:'UPD_PO',id:po.id,st:'ordered',gid:String(gid)});
+        notif(`Sendt til PowerOffice Go (ID: ${gid})`,'success');
+        d({type:'HIST',p:{type:'sync',text:`${po.id} synkronisert til PowerOffice Go (ID: ${gid})`,user:'System'}});
+      } catch(e) { notif(`PO opprettet lokalt, men PowerOffice-synk feilet: ${e.message}`,'warning'); }
+    }
+    return po;
+  },[s.apiConnected,s.purchaseOrders.length,notif]);
+
+  const adjustStock = useCallback((id,delta,reason='Manuell justering') => {
+    const item = s.items.find(i => i.id===id); if(!item) return;
+    const n = Math.max(0,item.stock+delta);
+    d({type:'UPD_STOCK',id,n});
+    d({type:'HIST',p:{type:'stock_update',text:`Lagerbeholdning justert — ${item.name}: ${item.stock} → ${n} (${reason})`,user:'Deg'}});
+    if (n<=item.reorderPoint) { notif(`⚠ Lavt lager: ${item.name} (${n} igjen)`,'warning'); d({type:'HIST',p:{type:'low_stock',text:`Lavt lager-varsel — ${item.name} falt under bestillingspunkt (${n} igjen)`,user:'Automatisk'}}); }
+  },[s.items,notif]);
+
+  const approveReq = useCallback((id) => { const req=s.approvals.find(a=>a.id===id); if(req) d({type:'APPROVE',id,req}); },[s.approvals]);
+  const denyReq = useCallback((id) => { const req=s.approvals.find(a=>a.id===id); if(req) d({type:'DENY',id,req}); },[s.approvals]);
+
+  return <AppCtx.Provider value={{s,d,connectApi,syncSuppliers,createPO,adjustStock,approveReq,denyReq,notif}}>{children}</AppCtx.Provider>;
+}
+const useApp = () => useContext(AppCtx);
+
+// ─── Helpers ──────────────────────────────────────────────────────────────
+const kr = n => `kr ${Number(n).toLocaleString('nb-NO')}`;
+const relTime = ts => { const d=Date.now()-new Date(ts).getTime(); if(d<3600000) return `${Math.round(d/60000)} min siden`; if(d<86400000) return `${Math.round(d/3600000)} t siden`; return `${Math.round(d/86400000)} d siden`; };
+const fmtDate = ts => new Date(ts).toLocaleDateString('nb-NO',{day:'2-digit',month:'short',year:'numeric'});
+const fmtTs = ts => new Date(ts).toLocaleString('nb-NO',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const dotColors = {po_created:'#3B6D11',stock_update:'#1D4ED8',low_stock:'#B45309',approved:'#3B6D11',denied:'#B91C1C',sync:'#1D4ED8'};
+function stockColor(item) { if(item.status==='out_of_stock') return '#B91C1C'; if(item.status==='low_stock') return '#B45309'; return '#3B6D11'; }
+function stockPct(item) { const max=Math.max(item.reorderPoint*4,item.stock,20); return Math.round((item.stock/max)*100); }
+
+// ─── New Order Modal ──────────────────────────────────────────────────────
+function NewOrderModal({item,onClose}) {
+  const {s,createPO} = useApp();
+  const [f,setF] = useState({itemName:item?.name||'',qty:item?Math.max(item.reorderPoint*2-item.stock,1):1,unitPrice:item?.unitPrice||0,supplierId:'',supplierName:item?.supplier||''});
+  const [sub,setSub] = useState(false);
+  const total = f.qty*f.unitPrice;
+  const handleSup = e => { const sup=s.suppliers.find(x=>String(x.id)===e.target.value); setF(p=>({...p,supplierId:e.target.value,supplierName:sup?.name||p.supplierName})); };
+  const handleSub = async () => { if(!f.itemName||!f.qty||!f.unitPrice) return; setSub(true); try { await createPO({item:f.itemName,supplier:f.supplierName,qty:Number(f.qty),unitPrice:Number(f.unitPrice),supplierId:f.supplierId||null}); onClose(); } finally { setSub(false); } };
+
+  return <div className="mo" onClick={e=>e.target===e.currentTarget&&onClose()}>
+    <div className="mod">
+      <div className="mod-hd"><span className="mod-tl">Ny bestillingsforespørsel</span><button className="btn bsm bic" onClick={onClose}><i className="ti ti-x"/></button></div>
+      <div className="mod-bd">
+        <div className="fg"><label className="fl">Varenavn</label><input className="fi" value={f.itemName} onChange={e=>setF(p=>({...p,itemName:e.target.value}))} placeholder='f.eks. MacBook Pro 14"'/></div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
+          <div className="fg"><label className="fl">Antall</label><input className="fi" type="number" min="1" value={f.qty} onChange={e=>setF(p=>({...p,qty:e.target.value}))}/></div>
+          <div className="fg"><label className="fl">Enhetspris (kr)</label><input className="fi fmo" type="number" min="0" value={f.unitPrice} onChange={e=>setF(p=>({...p,unitPrice:e.target.value}))}/></div>
+        </div>
+        <div className="fg"><label className="fl">Leverandør</label>
+          <select className="fi fs" value={f.supplierId} onChange={handleSup}>
+            <option value="">Velg leverandør…</option>
+            {s.suppliers.filter(x=>x.status==='active').map(x=><option key={x.id} value={x.id}>{x.name}</option>)}
+          </select>
+        </div>
+        <div style={{background:'var(--surface2)',borderRadius:'var(--radius-sm)',padding:'10px 14px',marginTop:4}}>
+          <div className="flex ic" style={{justifyContent:'space-between'}}><span className="tsm tm">Totalt beløp</span><span className="fsb fmo">{kr(total)}</span></div>
+          {s.apiConnected && <div className="flex ic g2 mt1"><i className="ti ti-circle-check txs" style={{color:'var(--info)',fontSize:12}}/><span className="txs" style={{color:'var(--info)'}}>Vil sendes til PowerOffice Go</span></div>}
+        </div>
+      </div>
+      <div className="mod-ft">
+        <button className="btn" onClick={onClose}>Avbryt</button>
+        <button className="btn bp" onClick={handleSub} disabled={sub||!f.itemName}>{sub?<><i className="ti ti-loader"/> Sender…</>:<><i className="ti ti-send"/> Send forespørsel</>}</button>
+      </div>
+    </div>
+  </div>;
+}
+
+// ─── Pages ────────────────────────────────────────────────────────────────
+function Inventory() {
+  const {s,adjustStock} = useApp();
+  const [search,setSearch] = useState('');
+  const [filter,setFilter] = useState('all');
+  const [orderItem,setOrderItem] = useState(null);
+  const items = s.items.filter(i=>{
+    const ms=i.name.toLowerCase().includes(search.toLowerCase())||i.sku.toLowerCase().includes(search.toLowerCase())||i.category.toLowerCase().includes(search.toLowerCase());
+    const mf=filter==='all'||i.status===filter;
+    return ms&&mf;
+  });
+  const low=s.items.filter(i=>i.status==='low_stock');
+  const totalVal=s.items.reduce((a,i)=>a+i.stock*i.unitPrice,0);
+  return <>
+    <div className="ph"><span className="ph-title">Lager &amp; varer</span><div className="ph-acts"><button className="btn bsm" onClick={()=>setOrderItem({id:null,name:'',sku:'',unitPrice:0})}><i className="ti ti-plus"/> Ny forespørsel</button></div></div>
+    <div className="pb">
+      <div className="mg">
+        <div className="mc"><div className="ml">Totalt antall varer</div><div className="mv">{s.items.length}</div><div className="ms">{new Set(s.items.map(i=>i.category)).size} kategorier</div></div>
+        <div className="mc"><div className="ml">Lavt lager</div><div className="mv" style={{color:low.length>0?'var(--warn)':undefined}}>{low.length}</div><div className={`ms ${low.length>0?'warn':'ok'}`}>{low.length>0?'Krever bestilling':'Alt OK'}</div></div>
+        <div className="mc"><div className="ml">Ventende bestillinger</div><div className="mv">{s.purchaseOrders.filter(p=>p.status==='pending'||p.status==='ordered').length}</div><div className="ms">I PowerOffice Go</div></div>
+        <div className="mc"><div className="ml">Lagerverdi</div><div className="mv" style={{fontSize:18}}>{kr(totalVal)}</div><div className="ms ok">Totalt</div></div>
+      </div>
+      {low.length>0&&<div className="al warn"><i className="ti ti-alert-triangle"/><span><strong>Lavt lager-varsel:</strong> {low.map(i=>`${i.name} (${i.stock} igjen)`).join(', ')}</span></div>}
+      <div className="shd">
+        <span className="stt">Alle varer</span>
+        <div className="flex g2 ic">
+          <input className="fi" style={{width:180}} placeholder="Søk varer, SKU…" value={search} onChange={e=>setSearch(e.target.value)}/>
+          <select className="fi fs" style={{width:150}} value={filter} onChange={e=>setFilter(e.target.value)}>
+            <option value="all">Alle statuser</option><option value="in_stock">På lager</option><option value="low_stock">Lavt lager</option><option value="on_order">På bestilling</option>
+          </select>
+        </div>
+      </div>
+      <div className="card">
+        <table className="dt">
+          <thead><tr><th>Vare</th><th>SKU</th><th>Lagerbeholdning</th><th>Status</th><th>Enhetspris</th><th>Bestillingspunkt</th><th></th></tr></thead>
+          <tbody>
+            {items.length===0&&<tr><td colSpan={7} style={{textAlign:'center',padding:'32px',color:'var(--text-3)'}}>Ingen varer funnet</td></tr>}
+            {items.map(item=><tr key={item.id}>
+              <td><div className="fsb">{item.name}</div><div className="txs tm">{item.supplier} · {item.category}</div></td>
+              <td><span className="fmo tsm tm">{item.sku}</span></td>
+              <td style={{minWidth:130}}><div className="sb-bar"><div className="sb-trk"><div className="sb-fil" style={{width:`${stockPct(item)}%`,background:stockColor(item)}}/></div><span className="sb-cnt">{item.stock}</span></div></td>
+              <td>
+                {item.status==='in_stock'&&<span className="bdg bok"><i className="ti ti-circle-check"/> På lager</span>}
+                {item.status==='low_stock'&&<span className="bdg bwn"><i className="ti ti-alert-circle"/> Lavt lager</span>}
+                {item.status==='on_order'&&<span className="bdg bac"><i className="ti ti-clock"/> På bestilling</span>}
+                {item.status==='out_of_stock'&&<span className="bdg bdn"><i className="ti ti-x"/> Utsolgt</span>}
+              </td>
+              <td className="fmo tsm">{kr(item.unitPrice)}</td>
+              <td className="tsm tm">{item.reorderPoint} stk</td>
+              <td><div className="flex g2">
+                <button className="btn bsm bic" title="Legg til" onClick={()=>adjustStock(item.id,1,'Manuell tillegg')}><i className="ti ti-plus"/></button>
+                <button className="btn bsm bic" title="Trekk fra" onClick={()=>adjustStock(item.id,-1,'Manuell uttak')}><i className="ti ti-minus"/></button>
+                {(item.status==='low_stock'||item.status==='out_of_stock')&&<button className="btn bsm bp" onClick={()=>setOrderItem(item)}>Bestill</button>}
+              </div></td>
+            </tr>)}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {orderItem&&<NewOrderModal item={orderItem} onClose={()=>setOrderItem(null)}/>}
+  </>;
+}
+
+function Approvals() {
+  const {s,approveReq,denyReq} = useApp();
+  const pending=s.approvals.filter(a=>a.status==='pending');
+  const processed=s.approvals.filter(a=>a.status!=='pending');
+  const appTotal=s.approvals.filter(a=>a.status==='approved').reduce((x,a)=>x+a.amount,0);
+  return <>
+    <div className="ph"><span className="ph-title">Godkjenninger</span></div>
+    <div className="pb">
+      <div className="mg">
+        <div className="mc"><div className="ml">Venter på godkjenning</div><div className="mv" style={{color:pending.length>0?'var(--warn)':undefined}}>{pending.length}</div><div className={`ms ${pending.length>0?'warn':'ok'}`}>{pending.length>0?'Krever handling':'Alt behandlet'}</div></div>
+        <div className="mc"><div className="ml">Godkjent</div><div className="mv">{s.approvals.filter(a=>a.status==='approved').length}</div><div className="ms ok">{kr(appTotal)}</div></div>
+        <div className="mc"><div className="ml">Avslått</div><div className="mv">{s.approvals.filter(a=>a.status==='denied').length}</div><div className="ms">Denne måneden</div></div>
+        <div className="mc"><div className="ml">Gj.sn. behandlingstid</div><div className="mv">1.4d</div><div className="ms ok">−0.3d vs forrige mnd</div></div>
+      </div>
+      {pending.length>0&&<><div className="shd"><span className="stt">Venter på behandling</span></div>
+        <div className="card">{pending.map(a=><div className="apr" key={a.id}>
+          <div style={{flex:1}}><div className="apt">{a.item}</div><div className="apm">Forespurt av {a.requester} · {a.supplier} · {relTime(a.submitted)}</div><div className="apa">{kr(a.amount)}</div></div>
+          <div className="apac"><button className="btn bsm bs" onClick={()=>approveReq(a.id)}><i className="ti ti-check"/> Godkjenn</button><button className="btn bsm bd" onClick={()=>denyReq(a.id)}><i className="ti ti-x"/> Avslå</button></div>
+        </div>)}</div></>}
+      {processed.length>0&&<><div className="shd"><span className="stt">Behandlet</span></div>
+        <div className="card">{processed.map(a=><div className="apr" key={a.id} style={{opacity:.7}}>
+          <div style={{flex:1}}><div className="apt">{a.item}</div><div className="apm">{a.requester} · {a.supplier}</div><div className="apa">{kr(a.amount)}</div></div>
+          {a.status==='approved'?<span className="bdg bok"><i className="ti ti-check"/> Godkjent</span>:<span className="bdg bdn"><i className="ti ti-x"/> Avslått</span>}
+        </div>)}</div></>}
+    </div>
+  </>;
+}
+
+function History() {
+  const {s} = useApp();
+  return <>
+    <div className="ph"><span className="ph-title">Aktivitetslogg</span></div>
+    <div className="pb"><div className="card">
+      {s.history.length===0&&<div style={{textAlign:'center',padding:40,color:'var(--text-3)'}}>Ingen aktivitet ennå</div>}
+      {s.history.map(h=><div className="hi" key={h.id}>
+        <div className="hd" style={{background:dotColors[h.type]||'var(--text-3)'}}/>
+        <div><div className="ht">{h.text}</div><div className="htm">{fmtTs(h.ts)} · {h.user}</div></div>
+      </div>)}
+    </div></div>
+  </>;
+}
+
+function PurchaseOrders() {
+  const {s} = useApp();
+  const open=s.purchaseOrders.filter(p=>p.status!=='received');
+  return <>
+    <div className="ph"><span className="ph-title">Bestillinger (PowerOffice Go)</span><div className="ph-acts"><span className="txs tm" style={{display:'flex',alignItems:'center',gap:4}}><i className="ti ti-refresh" style={{fontSize:12}}/> Sist synkronisert: {s.apiConnected?'2 min siden':'Ikke tilkoblet'}</span></div></div>
+    <div className="pb">
+      <div className="mg">
+        <div className="mc"><div className="ml">Åpne bestillinger</div><div className="mv">{open.length}</div><div className="ms">{s.apiConnected?'I PowerOffice Go':'Lokalt'}</div></div>
+        <div className="mc"><div className="ml">Totalt forpliktet</div><div className="mv" style={{fontSize:18}}>{kr(open.reduce((a,p)=>a+p.amount,0))}</div><div className="ms warn">Venter levering</div></div>
+        <div className="mc"><div className="ml">Mottatt</div><div className="mv">{s.purchaseOrders.filter(p=>p.status==='received').length}</div><div className="ms ok">{kr(s.purchaseOrders.filter(p=>p.status==='received').reduce((a,p)=>a+p.amount,0))}</div></div>
+        <div className="mc"><div className="ml">PowerOffice Go</div><div className="mv" style={{fontSize:14,marginTop:4}}>{s.apiConnected?<span style={{color:'var(--brand)'}}>● Tilkoblet</span>:<span style={{color:'var(--text-3)'}}>○ Frakoblet</span>}</div></div>
+      </div>
+      {!s.apiConnected&&<div className="al warn"><i className="ti ti-plug"/><span>Koble til PowerOffice Go under <strong>Innstillinger</strong> for å synkronisere bestillinger automatisk.</span></div>}
+      <div className="shd"><span className="stt">Alle bestillinger</span></div>
+      <div className="card">
+        <table className="dt">
+          <thead><tr><th>Bestillingsnr.</th><th>Vare</th><th>Leverandør</th><th>Beløp</th><th>Dato</th><th>Status</th><th>PowerOffice ID</th></tr></thead>
+          <tbody>{s.purchaseOrders.map(po=><tr key={po.id}>
+            <td><span className="fmo tsm">{po.id}</span></td>
+            <td>{po.item}</td>
+            <td className="tm">{po.supplier}</td>
+            <td className="fmo tsm">{kr(po.amount)}</td>
+            <td className="tsm tm">{fmtDate(po.created)}</td>
+            <td>{po.status==='pending'&&<span className="bdg bwn">Venter</span>}{po.status==='ordered'&&<span className="bdg bin">Bestilt</span>}{po.status==='received'&&<span className="bdg bok">Mottatt</span>}</td>
+            <td>{po.pogoId?<span className="pogo"><i className="ti ti-circle-check"/> {po.pogoId}</span>:<span className="txs tm">—</span>}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+    </div>
+  </>;
+}
+
+function Suppliers() {
+  const {s,syncSuppliers} = useApp();
+  const loading=s.loading['sups'];
+  return <>
+    <div className="ph"><span className="ph-title">Leverandører</span><div className="ph-acts">
+      <button className="btn bsm" onClick={syncSuppliers} disabled={loading||!s.apiConnected} title={!s.apiConnected?'Koble til PowerOffice Go først':undefined}>
+        <i className={`ti ${loading?'ti-loader':'ti-refresh'}`}/>{loading?'Synkroniserer…':'Synk fra PowerOffice Go'}
+      </button>
+    </div></div>
+    <div className="pb">
+      {!s.apiConnected&&<div className="al warn"><i className="ti ti-plug"/><span>Koble til PowerOffice Go under <strong>Innstillinger</strong> for å synkronisere leverandørdata.</span></div>}
+      <div className="card">{s.suppliers.map(sup=><div className="sur" key={sup.id}>
+        <div style={{flex:1}}>
+          <div className="fsb">{sup.name}</div>
+          <div className="tsm tm">{sup.website} · {sup.paymentTerms} · {sup.category}
+            {sup.pogoId&&<span className="pogo" style={{marginLeft:8}}><i className="ti ti-circle-check"/> ID: {sup.pogoId}</span>}
+          </div>
+        </div>
+        <div className="flex g2 ic">
+          <span className="bdg bin">{sup.poCount} bestillinger</span>
+          {sup.status==='active'?<span className="bdg bok">Aktiv</span>:<span className="bdg bgr">Inaktiv</span>}
+        </div>
+      </div>)}</div>
+    </div>
+  </>;
+}
+
+function SettingsPage({onNav}) {
+  const {s,connectApi} = useApp();
+  const [f,setF] = useState(s.apiConfig);
+  const [show,setShow] = useState(false);
+  const [on1,setOn1]=useState(true);const [on2,setOn2]=useState(true);const [on3,setOn3]=useState(true);
+  const loading=s.loading['conn'];
+
+  return <>
+    <div className="ph"><span className="ph-title">Innstillinger</span></div>
+    <div className="pb" style={{maxWidth:640}}>
+      <div className="ss">
+        <div className="st">PowerOffice Go API</div>
+        <div className="sd">Koble til PowerOffice Go for å synkronisere leverandører og sende bestillinger direkte til regnskapssystemet. API-nøkler finner du i <a href="https://developer.poweroffice.net" target="_blank" rel="noreferrer" style={{color:'var(--info)'}}>PowerOffice Developer Portal <i className="ti ti-external-link" style={{fontSize:11}}/></a>.</div>
+        <div className={`cst ${s.apiConnected?'conn':s.apiError?'err':'disc'}`}>
+          <i className={`ti ${s.apiConnected?'ti-circle-check':s.apiError?'ti-alert-circle':'ti-plug'}`}/>
+          {s.apiConnected?'Tilkoblet PowerOffice Go':s.apiError?`Feil: ${s.apiError}`:'Ikke tilkoblet'}
+        </div>
+        <div className="fg">
+          <label className="fl">Miljø</label>
+          <select className="fi fs" value={f.useDemo?'demo':'prod'} onChange={e=>setF(p=>({...p,useDemo:e.target.value==='demo'}))}>
+            <option value="demo">Demo (https://goapi.poweroffice.net/Demo/v2)</option>
+            <option value="prod">Produksjon (https://goapi.poweroffice.net/v2)</option>
+          </select>
+        </div>
+        <div className="fg"><label className="fl">Application Key (Applikasjonsnøkkel)</label><input className="fi fmo" type={show?'text':'password'} placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" value={f.appKey} onChange={e=>setF(p=>({...p,appKey:e.target.value}))}/></div>
+        <div className="fg"><label className="fl">Client Key (Klientnøkkel)</label><input className="fi fmo" type={show?'text':'password'} placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" value={f.clientKey} onChange={e=>setF(p=>({...p,clientKey:e.target.value}))}/></div>
+        <div className="fg"><label className="fl">Subscription Key (Abonnementsnøkkel)</label><input className="fi fmo" type={show?'text':'password'} placeholder="Finn i developer portal" value={f.subscriptionKey} onChange={e=>setF(p=>({...p,subscriptionKey:e.target.value}))}/></div>
+        <div className="flex g2">
+          <button className="btn" onClick={()=>setShow(v=>!v)}><i className={`ti ${show?'ti-eye-off':'ti-eye'}`}/> {show?'Skjul nøkler':'Vis nøkler'}</button>
+          <button className="btn bp" onClick={()=>connectApi(f)} disabled={loading||!f.appKey||!f.clientKey||!f.subscriptionKey}>{loading?<><i className="ti ti-loader"/> Kobler til…</>:<><i className="ti ti-plug"/> Koble til PowerOffice Go</>}</button>
+        </div>
+        {s.apiConnected&&<div style={{marginTop:14}}><button className="btn bsm" onClick={()=>onNav&&onNav('suppliers')}><i className="ti ti-building-store"/> Synkroniser leverandører nå →</button></div>}
+      </div>
+      <div className="ss">
+        <div className="st">Varsler</div>
+        <div className="tgr"><div><div style={{fontSize:13}}>Lavt lager-varsler</div><div className="txs tm">Varsle når varer faller under bestillingspunkt</div></div><button className={`tg ${on1?'on':''}`} onClick={()=>setOn1(v=>!v)}/></div>
+        <div className="tgr"><div><div style={{fontSize:13}}>Godkjenningsforespørsler</div><div className="txs tm">Varsle ved nye bestillingsforespørsler</div></div><button className={`tg ${on2?'on':''}`} onClick={()=>setOn2(v=>!v)}/></div>
+        <div className="tgr"><div><div style={{fontSize:13}}>PowerOffice Go synkronisering</div><div className="txs tm">Varsle ved vellykkede/mislykkede synk</div></div><button className={`tg ${on3?'on':''}`} onClick={()=>setOn3(v=>!v)}/></div>
+      </div>
+      <div className="ss">
+        <div className="st">Om applikasjonen</div>
+        <div className="sd"><strong>Ambio Innkjøp og varer</strong> v1.0.0<br/>IT-innkjøp og lagerstyring med PowerOffice Go-integrasjon.<br/>API-dokumentasjon: <a href="https://developer.poweroffice.net" target="_blank" rel="noreferrer" style={{color:'var(--info)'}}>developer.poweroffice.net</a></div>
+      </div>
+    </div>
+  </>;
+}
+
+// ─── Notifications ────────────────────────────────────────────────────────
+function Notifications() {
+  const {s} = useApp();
+  const recent=s.notifications.slice(0,4);
+  const ic={success:'ti-circle-check',error:'ti-alert-circle',warning:'ti-alert-triangle',info:'ti-info-circle'};
+  const cc={success:'var(--brand)',error:'var(--danger)',warning:'var(--warn)',info:'var(--info)'};
+  if(!recent.length) return null;
+  return <div className="nc" role="alert" aria-live="polite">
+    {recent.map(n=><div key={n.id} className={`nf ${n.type}`}>
+      <i className={`ti ${ic[n.type]||'ti-info-circle'}`} style={{color:cc[n.type],fontSize:16,flexShrink:0}}/>
+      <span>{n.message}</span>
+    </div>)}
+  </div>;
+}
+
+// ─── Shell ────────────────────────────────────────────────────────────────
+const PAGES = [
+  {id:'inventory',label:'Lager & varer',icon:'ti-package'},
+  {id:'approvals',label:'Godkjenninger',icon:'ti-checks',badge:true},
+  {id:'history',label:'Historikk',icon:'ti-history'},
+  {id:'orders',label:'Bestillinger',icon:'ti-file-invoice',section:'PowerOffice Go'},
+  {id:'suppliers',label:'Leverandører',icon:'ti-building-store'},
+  {id:'settings',label:'Innstillinger',icon:'ti-settings',section:'Konfigurasjon'},
+];
+const COMPS = {inventory:Inventory,approvals:Approvals,history:History,orders:PurchaseOrders,suppliers:Suppliers,settings:SettingsPage};
+
+function Shell() {
+  const {s} = useApp();
+  const [page,setPage] = useState('inventory');
+  const [col,setCol] = useState(false);
+  const pending=s.approvals.filter(a=>a.status==='pending').length;
+  const low=s.items.filter(i=>i.status==='low_stock').length;
+  const Active=COMPS[page]||Inventory;
+
+  return <div className="app">
+    <aside className={`sb ${col?'c':''}`}>
+      <div className="sb-hd">
+        <div className="logo"><i className="ti ti-building-warehouse"/>{!col&&<span>Ambio Innkjøp<br/><small>og varer</small></span>}</div>
+        <button className="sb-tog" onClick={()=>setCol(v=>!v)}><i className={`ti ${col?'ti-layout-sidebar-left-expand':'ti-layout-sidebar-left-collapse'}`}/></button>
+      </div>
+      {s.apiConnected&&<div className="sync-pill"><i className="ti ti-circle-check" style={{color:'var(--brand-mid)',fontSize:13}}/>{!col&&<span>PowerOffice Go</span>}</div>}
+      <nav className="sb-nav">
+        {PAGES.map((p,i)=>{
+          const prev=PAGES[i-1];
+          return <div key={p.id}>
+            {p.section&&p.section!==prev?.section&&!col&&<div className="nav-sec">{p.section}</div>}
+            <button className={`nav-btn ${page===p.id?'act':''}`} onClick={()=>setPage(p.id)} title={col?p.label:undefined}>
+              <i className={`ti ${p.icon}`}/>
+              {!col&&<span>{p.label}</span>}
+              {p.badge&&pending>0&&<span className="nav-bdg">{pending}</span>}
+            </button>
+          </div>;
+        })}
+      </nav>
+      {low>0&&!col&&<div className="sb-alert"><i className="ti ti-alert-triangle"/><span>{low} vare{low!==1?'r':''} med lavt lager</span></div>}
+    </aside>
+    <main className="main"><Active onNavigate={setPage}/></main>
+    <Notifications/>
+  </div>;
+}
+
+function App() {
+  return <AppProvider><Shell/></AppProvider>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
